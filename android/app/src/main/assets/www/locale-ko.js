@@ -2,6 +2,9 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ko": {
     "strings": {
+      "s.approvals.dshHint": "DSH에는 훅 파일이 없습니다. DSH에 phone-bridge 플러그인을 설치하고 이 옵션을 켜세요. 컴퓨터 자체의 승인과 휴대폰에 동시에 묻고 먼저 답한 쪽이 적용됩니다. 휴대폰이 없거나 응답이 없으면 DSH가 자체 승인 창에서 묻습니다. DSH의 승인 요청에는 명령도 파일도 없으므로 휴대폰에는 도구와 DSH의 이유만 표시됩니다. 거기서 허용하면 무엇이 실행될지 보지 않고 승인하는 것입니다.",
+      "s.approvals.dshTimeout": "DSH 자체 승인으로 넘어가기까지 응답할 초(컴퓨터와 휴대폰에 동시에 묻고 먼저 답한 쪽이 적용됩니다)",
+      "s.approvals.dshTimeoutHint": "플러그인에는 자체 제한(timeoutMs, 기본 80초)이 있습니다. 여기 값을 더 크게 해도 휴대폰이 그보다 오래 응답할 수 있지는 않습니다.",
       "s.ap.widgetSettingsTab": "설정",
       "s.ap.widgetAppearanceTab": "모양",
       "s.ap.useGlobalFill": "전역 위젯 채우기 사용",

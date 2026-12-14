@@ -1541,6 +1541,7 @@ app.MapDelete("/api/claude/hook", (ConfigStore cfg) => ClaudeHook.ConfigureAll(f
 // turns on Settings › Claude Code › "Show the conversation on the phone"; only a session the monitor currently sees.
 app.MapGet("/api/work/conversation", (string id, ConfigStore cfg, SessionMonitor sessions) =>
 {
+
     // a session inside WSL keeps its chat file in the distro's home; a distro that stopped is not read (that would start it)
     var home = sessions.ConversationHome(id, out var usable);
     var (rows, claudeDir) = sessions.ConversationSource(id);
@@ -1561,6 +1562,18 @@ app.MapPost(CodexHook.Endpoint, async (HttpRequest req, ConfigStore cfg, Approva
 app.MapGet("/api/codex/hook", () => Results.Json(new { installed = CodexHook.Installed(), path = CodexHook.HooksPath }));
 app.MapPost("/api/codex/hook", (ConfigStore cfg) => CodexHook.Configure(true, Port, cfg.Get().Claude.TimeoutSec) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
 app.MapDelete("/api/codex/hook", (ConfigStore cfg) => CodexHook.Configure(false, Port, cfg.Get().Claude.TimeoutSec) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
+
+// DSH (DeepSeek Harness) approval bridge: a DSH plugin posts PermissionRequest JSON here and waits for the phone's
+// Allow / Deny. No hook file is installed — the plugin owns the address. An empty response leaves DSH's own
+// approval answerers in place; DSH's ctx.approval seam fails closed when nobody answers.
+app.MapPost(DshHook.Endpoint, async (HttpRequest req, ConfigStore cfg, ApprovalStore approvals, SessionMonitor sessions) =>
+{
+    if (!cfg.Get().Dsh.PhoneApprovals) { approvals.Skipped("DSH", "Ask on the phone is off"); return Results.Text(""); }
+    // the same 64 KB ceiling the other hook endpoints use: a request is a tool call, not a file
+    if (await CopilotApprovals.ReadBody(req) is not { } input) return Results.Text("");
+    var output = await DshHook.HandleAsync(input, cfg, approvals, sessions, req.HttpContext.RequestAborted);
+    return output is null ? Results.Text("") : Results.Json(output);
+});
 
 // Cursor beforeShellExecution / beforeMCPExecution hooks (local only): the same phone decision in Cursor's own shape.
 app.MapPost(CursorHook.Endpoint, async (HttpRequest req, ConfigStore cfg, ApprovalStore approvals, SessionMonitor sessions) =>
@@ -1658,6 +1671,10 @@ app.MapGet("/api/approvals", (ApprovalStore a) =>
     Results.Json(new { items = a.Snapshot(), now = a.AgentNow() }));
 app.MapPost("/api/approvals/{id}", (string id, string decision, string? value, ApprovalStore a) =>
     a.Decide(id, decision, value) ? Results.Ok() : Results.NotFound());
+// A DSH approval is offered on both the computer and the phone. When one side answers first, the bridge withdraws
+// the other side's card by id so it does not linger. Only DSH cards can be withdrawn this way.
+app.MapDelete("/api/hooks/dsh/approval/{id}", (string id, ApprovalStore a, ConfigStore cfg) =>
+    cfg.Get().Dsh.PhoneApprovals && a.WithdrawById(id, "DSH") ? Results.Ok() : Results.NotFound());
 
 // Spectrum bars widget: each call keeps audio capture running for a few seconds and returns the latest bands
 // (the live stream also sends them as "spectrum" events; panels without the stream poll this instead).

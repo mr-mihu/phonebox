@@ -87,6 +87,10 @@
   // the busiest models, read from the usage transcripts (aggregates only). Off by default: spending is yours
   // alone, and while it (or "sessions") is off that file is not read at all
   "workBuddy": { "sessions": false, "showProgress": false, "shareSessionTitles": false, "showUsage": false, "phoneApprovals": false, "answerElicitations": false, "onlyWhenAway": false, "timeoutSec": 90, "alwaysAllow": false, "alwaysCountdownSec": 10, "progressDetail": "off" },
+  // DeepSeek Harness permission prompts on the phone via the DSH phone-bridge plugin (off by default); "sessions"
+  // lists its own sessions, "shareSessionTitles" their titles and "shareConversation" their recent messages, and "home"
+  // names the DSH home to read (empty = DSH_HOME, else ~/.dsh)
+  "dsh": { "phoneApprovals": false, "onlyWhenAway": false, "timeoutSec": 90, "sessions": false, "shareSessionTitles": false, "shareConversation": false, "home": "" },
   // App console widget (Windows): keys and dial bindings per app, matched by the focused window's process name
   "console": { "profiles": [] },
   // Phone mic (Windows, off by default): the phone's microphone played into a virtual cable ("endpoint", e.g. VB-CABLE's CABLE Input),

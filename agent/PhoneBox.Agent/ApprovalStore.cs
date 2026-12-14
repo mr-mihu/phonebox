@@ -102,7 +102,17 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log, 
         }
         if (a.ExpiresAt <= _clock.GetUtcNow().ToUnixTimeMilliseconds()) return null;
         var pending = new Pending(a, new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously));
-        _pending[a.Id] = pending;
+        // DSH's card id comes from outside the agent, so it must not take over an id that is already waiting: replacing
+        // that card would leave it unanswerable. Every other agent keeps its own re-offer behaviour (OpenCode re-offers
+        // the same id and replaces its own card; AskAsync's cleanup is guarded so the newer entry survives).
+        var added = _pending.TryAdd(a.Id, pending);
+        if (!added && a.Source == "DSH")
+        {
+            log.LogWarning("approval {Id}: already waiting for {Other}, so this DSH card was refused",
+                a.Id, _pending.TryGetValue(a.Id, out var waiting) ? waiting.Approval.Source : "another agent");
+            return null;
+        }
+        if (!added) _pending[a.Id] = pending;
         events.Emit("approval", JsonSerializer.SerializeToElement(new { id = a.Id }));
         // the log follows the card's read path: with title sharing off, the workspace name is logged
         // instead of the chat title, so logs people attach to bug reports keep prompt-derived text out
@@ -205,6 +215,26 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log, 
             log.LogInformation("approval {Id}: answered on the computer, removed from the phone", a.Id);
         }
         return n;
+    }
+
+    /// <summary>
+    /// Withdraw one exact pending card by id, without a decision. Used when another answerer (e.g. the computer's
+    /// own approval UI) won the same request: the phone card leaves at once instead of lingering until expiry.
+    /// Returns true only when this call was the one that woke the pending request.
+    /// </summary>
+    public bool WithdrawById(string id, string? source = null)
+    {
+        if (!_pending.TryGetValue(id, out var p)) return false;
+        // Only the integration that asked may take a card back: the endpoint is on loopback, so without this another
+        // local process that learned a card id could withdraw someone else's approval.
+        if (source is not null && p.Approval.Source != source) return false;
+        // Remove synchronously so Snapshot() (what the phone polls) never shows a withdrawn card, even for the brief
+        // window before AskAsync's finally runs. TryRemove with the pair itself keeps a re-offered card with the same id.
+        if (!_pending.TryRemove(new KeyValuePair<string, Pending>(id, p))) return false;
+        if (!p.Decision.TrySetResult(null)) return false;
+        // AskAsync's finally still emits approval-done when it wakes; no duplicate needed here.
+        log.LogInformation("approval {Id}: withdrawn, answered elsewhere", id);
+        return true;
     }
 
     public static string NewId() => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(6)).ToLowerInvariant();

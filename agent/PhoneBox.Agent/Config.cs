@@ -109,6 +109,8 @@ public sealed class AgentConfig
     /// <summary>OpenCode prompts and sessions on the phone; everything is off until the settings page turns it on.</summary>
     [JsonPropertyName("opencode")]
     public OpenCodeConfig OpenCode { get; set; } = new();
+    /// <summary>DeepSeek Harness permission prompts on the phone; off until the settings page turns it on.</summary>
+    public DshConfig Dsh { get; set; } = new();
     public List<PageConfig> Pages { get; set; } = [];
     public List<Shortcut> Shortcuts { get; set; } = [];
     public List<RuleConfig> Rules { get; set; } = [];
@@ -938,6 +940,24 @@ public enum WorkBuddyProgressDetail
     Off = 0,
     Compact = 1,
     Full = 2,
+}
+
+/// <summary>DeepSeek Harness: permission prompts are forwarded by a DSH plugin to this agent's loopback hook endpoint.
+/// The plugin owns the address, so there is no hook file to install. Off by default: letting the phone approve a
+/// tool call is opt-in, like the other agents.</summary>
+public sealed class DshConfig
+{
+    /// <summary>Show DSH permission prompts on the phone (needs the DSH phone-bridge plugin).</summary>
+    // A hand-edited "phoneApprovals": 0 must read as off rather than fail the whole file, which would leave the
+    // previous config (and so the previous value of this switch) in force.
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool PhoneApprovals { get; set; }
+    /// <summary>How long the phone may take before DSH's own approval answerers keep the question.</summary>
+    [JsonConverter(typeof(VibeTimeoutSecJsonConverter))]
+    public int TimeoutSec { get; set; } = 90;
+    /// <summary>Only use the phone when the computer has been idle for a minute (you are away from the keyboard).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool OnlyWhenAway { get; set; }
 }
 
 public sealed class OpenCodeConfig
@@ -1872,6 +1892,8 @@ public sealed partial class ConfigStore(string path)
             .Distinct(StringComparer.Ordinal).Take(20).ToList();
         c.WorkBuddy ??= new();
         c.WorkBuddy.TimeoutSec = Math.Clamp(c.WorkBuddy.TimeoutSec, 10, 3600);
+        c.Dsh ??= new();
+        c.Dsh.TimeoutSec = Math.Clamp(c.Dsh.TimeoutSec, 10, 3600);
         c.Display ??= new();
         c.Display.Appearance?.Normalize();
         c.Display.CustomFontWeights = c.Display.CustomFontWeights?.Normalized();

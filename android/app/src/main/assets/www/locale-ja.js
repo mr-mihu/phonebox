@@ -2,6 +2,9 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ja": {
     "strings": {
+      "s.approvals.dshHint": "DSH にはフックファイルがありません。DSH に phone-bridge プラグインを入れてこれを有効にしてください。コンピューター自身の承認とスマートフォンには同時に確認が送られ、先に答えた方が採用されます。スマートフォンがない場合や応答がない場合は、DSH 自身の承認画面で確認します。DSH の承認リクエストにはコマンドもファイルも含まれないため、スマートフォンにはツールと DSH の理由だけが表示されます。そこで許可すると、何が実行されるかを見せずに承認することになります。",
+      "s.approvals.dshTimeout": "DSH 自身の承認に切り替わるまでの応答秒数（コンピューターとスマートフォンには同時に確認が送られ、先に答えた方が採用されます）",
+      "s.approvals.dshTimeoutHint": "プラグインには独自の制限（timeoutMs、既定 80 秒）があります。ここを大きくしても、それを超えてスマートフォンが応答できるわけではありません。",
       "s.ap.widgetSettingsTab": "設定",
       "s.ap.widgetAppearanceTab": "外観",
       "s.ap.useGlobalFill": "グローバルなウィジェットの塗りを使用",

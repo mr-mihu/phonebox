@@ -308,6 +308,16 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   short name. The status is the one Cline wrote, but a session whose process is gone is not shown as running. Titles are
   read only while **Show Cline session titles on the phone** is also on, and with it
   off no title is kept or sent. Turning the setting off stops the scan and forgets what was read.
+- **DSH permission prompts** (off by default; **Settings › General › AI coding agent permission prompts › DeepSeek
+  Harness › Ask on the phone**): the DSH phone-bridge plugin posts each tool call DSH asks about to the agent on
+  `127.0.0.1` by default — the tool name, the reason DSH gives for asking, DSH's own approval id and the tool call id,
+  never the tool arguments or the session's workspace. Pointing the bundle's `phoneboxUrl` at another host sends those
+  four values there instead, so leave it on loopback unless you mean it. The phone gets the tool and that reason and
+  answers Allow or Deny, which travels back to DSH's approval seam; that is all the card can show, so an Allow on the
+  phone approves without showing the command or file. The phone stores nothing, and the agent's log records the
+  approval id and tool name (not the reason) when a card is offered and when it is decided. The switch stops the agent
+  from offering cards, but the bundle keeps posting while it is installed and enabled — removing or disabling the
+  bundle is what stops those transfers.
 - **Pi and Gentle Shell permission prompts** (off by default; **Settings › General › AI coding agent permission
   prompts › Pi**): *Install hook* writes a small Pi extension (`phonebox-approvals.ts`) into the extensions folder of
   each agent folder on this computer that already exists (`~/.pi/agent`, or the folder `PI_CODING_AGENT_DIR` names,

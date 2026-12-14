@@ -1,0 +1,8 @@
+- insert:
+    - id: dsh-phonebox-bridge
+      name: 'dsh-phonebox-bridge'
+      config:
+        phoneboxUrl: http://127.0.0.1:8765
+        timeoutMs: 80000
+        answerTools: []
+        unreachableCooldownMs: 30000

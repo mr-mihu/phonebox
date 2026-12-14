@@ -2,6 +2,9 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "id": {
     "strings": {
+      "s.approvals.dshHint": "DSH tidak punya berkas hook: pasang plugin phone-bridge di DSH dan aktifkan ini. Persetujuan komputer sendiri dan ponsel ditanyakan bersamaan, dan jawaban pertama yang menang; tanpa ponsel, atau tanpa jawaban, DSH bertanya di jendela persetujuannya sendiri. Permintaan DSH tidak membawa perintah atau berkas, jadi ponsel hanya menampilkan alat dan alasan dari DSH: Izinkan di sana menyetujui tanpa menunjukkan apa yang akan dijalankan.",
+      "s.approvals.dshTimeout": "Detik untuk menjawab sebelum persetujuan DSH sendiri mengambil alih (komputer dan ponsel ditanyakan bersamaan; jawaban pertama yang menang)",
+      "s.approvals.dshTimeoutHint": "Plugin punya batasnya sendiri (timeoutMs, 80 detik secara bawaan): nilai lebih besar di sini tidak membuat ponsel bisa menjawab lebih lama.",
       "s.ap.widgetSettingsTab": "Pengaturan",
       "s.ap.widgetAppearanceTab": "Tampilan",
       "s.ap.useGlobalFill": "Gunakan isian widget global",
