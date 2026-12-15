@@ -109,7 +109,8 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         var commandCode = config?.Get().CommandCode.ShareSessionTitles ?? false;
         var hermes = config?.Get().Hermes.ShareSessionTitles ?? false;
         var cline = config?.Get().Cline.ShareSessionTitles ?? false;
-        if (claude && opencode && antigravity && pi && gentleShell && vibe && zcode && minimaxCode && commandCode && cline && workbuddy && hermes) return all;
+        var dsh = config?.Get().Dsh.ShareSessionTitles ?? false;
+        if (claude && opencode && antigravity && pi && gentleShell && vibe && zcode && minimaxCode && commandCode && cline && workbuddy && hermes && dsh) return all;
         return all.Select(s => s.Tool switch
         {
             "claude" when !claude => s with { Title = null },
@@ -124,6 +125,7 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
             "cline" when !cline => s with { Title = null, Name = s.UntitledName ?? s.Name, Project = s.UntitledName ?? s.Project },
             "workbuddy" when !workbuddy => s with { Title = null, Name = s.UntitledName ?? s.Name, Project = s.UntitledName ?? s.Project },
             "hermes" when !hermes => s with { Title = null },
+            "dsh" when !dsh => s with { Title = null, Name = s.UntitledName ?? s.Name },
             _ => s,
         }).ToList();
     }
@@ -247,6 +249,17 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
             {
                 // The setting is off: what was read is forgotten, as the privacy page promises.
                 ClearClineCache();
+            }
+            // DSH sessions are off until Settings › DeepSeek Harness › "Show DSH sessions" is enabled: the session log
+            // holds the prompts and the replies, so reading it is opt-in like the other agents' transcripts.
+            if (config?.Get().Dsh.Sessions == true)
+            {
+                try { var dsh = config!.Get().Dsh; list.AddRange(ReadDsh(titles: dsh.ShareSessionTitles, home: dsh.Home)); }
+                catch (Exception ex) { log.LogDebug("dsh sessions: {Msg}", ex.Message); }
+            }
+            else
+            {
+                ClearDshCache();
             }
             // Claude Code and Cursor inside WSL (Windows only; each off until its "Also watch … in WSL" is on)
             var cfg = config?.Get();
