@@ -1,0 +1,91 @@
+# DeepSeek Harness approval prompts
+
+PhoneBox can show [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) approval prompts on the
+phone, with the same Allow / Deny card used for Claude Code, Codex, Cursor and Pi. A small DSH plugin
+([dsh-plugin](../dsh-plugin)) is the DSH half: it shows the prompt on the phone and on the computer at the same time,
+and the answer that arrives first wins.
+
+Unlike the other agents, DSH has no hook file to install. The plugin posts each `PermissionRequest` to the agent over
+loopback itself, so nothing is written into DSH's settings and nothing needs reloading.
+
+## What the phone shows
+
+The tool and the reason DSH gives for asking, labelled `DSH`. The card names no project: DSH's approval seam carries
+neither the tool arguments nor the session's workspace, and the directory the host process was started in is not where
+the command runs. The reason DSH writes for the prompt is the only detail there is.
+
+That also means **the card shows no command or file, so Allow on the phone approves a tool call without showing what it
+will run.** Every DSH card is marked high risk for that reason, and the computer's own prompt, which can show more,
+is offered at the same time.
+
+Allow and Deny travel back to DSH's approval seam and decide that one tool call. DSH has no "always allow" outcome, so
+the card offers Allow and Deny only.
+
+## What leaves the computer
+
+Nothing. The plugin posts to `127.0.0.1:8765` on the same computer, the documented loopback the agent already uses for
+the other agents' hooks; see the local-connection rows in [PRIVACY.md](../PRIVACY.md). It sends the tool name, the
+reason, DSH's approval id and the tool call id, and only for the tool calls it forwards. It reads no DSH session,
+conversation history or tool arguments.
+
+## Requirements
+
+- DSH with the `approval` service (any current release).
+- PhoneBox running on the same computer, with **DeepSeek Harness: ask on the phone** switched on in
+  **Settings › General › AI coding agent permission prompts**, and a phone paired.
+
+## 1. Turn it on in PhoneBox
+
+**Settings › General › AI coding agent permission prompts** → switch on **DeepSeek Harness: ask on the phone**.
+
+## 2. Install the plugin in DSH
+
+In DSH, open **Plugins**, choose **Add plugin**, and pick the `dsh-plugin` folder of this repository. DSH installs it
+as a local bundle and starts it in every session of that profile; on the command line the same thing is
+`plugin_manager` with `action: install_bundle` and the folder's absolute path.
+
+The plugin registers one `approval/request` answerer. Disable or remove the bundle to stop showing prompts on the
+phone; DSH's approval prompts keep working in its own UI either way.
+
+## 3. Configuration
+
+The bundle row in the profile's `cordis.patch.yml` carries the settings:
+
+```yaml
+- id: dsh-phonebox-bridge
+  name: 'dsh-phonebox-bridge'
+  config:
+    phoneboxUrl: http://127.0.0.1:8765   # where the PhoneBox agent listens
+    answerTools: []                      # tool names to forward; empty forwards every tool
+    dualPrompt: true                     # false shows the prompt only on the computer
+    timeoutMs: 80000                     # drop the phone card after this long and wait on the computer card
+    unreachableCooldownMs: 30000         # after a failed connection, skip the phone leg for this long
+```
+
+`answerTools` is the one to reach for on a busy machine: listing, say, `["Bash"]` forwards shell commands and leaves
+file edits to the computer.
+
+## When PhoneBox is not running
+
+The prompt stays on the computer, exactly as if the plugin were not installed: an unreachable phone is no answer, not a
+failure. DSH logs one line naming the address and the socket error, then skips the phone for
+`unreachableCooldownMs`, so a stopped PhoneBox costs one connection attempt per window rather than one per prompt.
+Starting PhoneBox resumes the dual prompt on the next approval after the window ends.
+
+## Tests
+
+```sh
+cd dsh-plugin && npm test
+```
+
+The suite runs the approval race against a stand-in agent on a random loopback port: the phone answering first, the
+computer answering first, a denial, a phone that never answers, a phone that cannot be reached, a dropped connection,
+a cancelled tool call and a throwing computer-side answerer. It needs no phone, no DSH and no network.
+
+## Troubleshooting
+
+- **No prompt on the phone.** Check the PhoneBox switch in step 1, that the phone is paired, and the plugin row is
+  enabled. DSH shows a `[dsh-phonebox-bridge] PhoneBox … is unreachable` warning in its log when the plugin cannot
+  reach the agent; that warning also means the computer card is the one deciding.
+- **Prompts arrive twice.** Two answerers are registered, usually the plugin installed twice (once as a bundle and once
+  as a `link:` dependency). Keep one.

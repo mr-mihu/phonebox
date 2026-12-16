@@ -2,6 +2,9 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ar": {
     "strings": {
+      "s.approvals.dshHint": "لا يملك DSH ملف خطاف: ثبّت إضافة phone-bridge في DSH ثم فعّل هذا. يُسأل اعتماد الحاسوب والهاتف في الوقت نفسه، ويفوز أول رد؛ وبدون هاتف أو بدون رد يسأل DSH في نافذة الموافقة الخاصة به. طلب DSH لا يحمل أمرًا أو ملفًا، لذا يعرض الهاتف الأداة وسبب DSH فقط: السماح هناك يوافق دون إظهار ما سيُنفَّذ.",
+      "s.approvals.dshTimeout": "ثوانٍ للرد قبل أن تتولى موافقة DSH (يُسأل الحاسوب والهاتف في الوقت نفسه؛ ويفوز أول رد)",
+      "s.approvals.dshTimeoutHint": "للإضافة حدها الخاص (timeoutMs، 80 ثانية افتراضيًا): قيمة أكبر هنا لا تُبقي الهاتف قادرًا على الرد بعدها.",
       "s.ap.widgetSettingsTab": "الإعدادات",
       "s.ap.widgetAppearanceTab": "المظهر",
       "s.ap.useGlobalFill": "استخدام تعبئة الأدوات العامة",

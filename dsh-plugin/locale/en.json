@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PhoneBox phone bridge",
+    "description": "Forward DSH approval prompts to a paired PhoneBox phone for Allow or Deny, and send brief status notifications.",
+    "detail": "docs/DETAIL.md"
+  }
+}

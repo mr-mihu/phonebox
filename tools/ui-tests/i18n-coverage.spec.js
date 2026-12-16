@@ -30,7 +30,7 @@ const DEMO_NAMES = [
   'Radio internet', 'Mixer OBS', 'Screen Off', 'Run tests', 'Web dev server', 'API dev server',
   'Mute in meeting', 'Raise hand',
   // placeholder paths shown as example values inside inputs
-  'C:\\Users\\you\\Pictures\\Frame', 'C:\\ffmpeg\\bin\\ffmpeg.exe',
+  'C:\\Users\\you\\Pictures\\Frame', 'C:\\ffmpeg\\bin\\ffmpeg.exe', 'C:\\Users\\you\\.dsh',
 ];
 
 // Any run of two English words with no Vietnamese diacritics. Ids, codes, units, urls and single words (product names
@@ -105,7 +105,7 @@ test('the settings page shows no English left in Vietnamese, with every section 
   // Product names and platform names that are not translated on purpose, and demo/sample data the config carries.
   const leftoversKept = englishLeftovers(texts, [
     'Control Deck', 'PhoneBox', 'Spotify', 'Claude', 'Claude Code', 'Codex', 'GitHub', 'OBS Studio', 'Home Assistant',
-    'Discord', 'Antigravity', 'Mistral Vibe', 'Command Code', 'Tailscale', 'Windows', 'macOS', 'Linux', 'Android', 'WebView',
+    'Discord', 'Antigravity', 'Mistral Vibe', 'Command Code', 'DeepSeek Harness', 'Tailscale', 'Windows', 'macOS', 'Linux', 'Android', 'WebView',
     'Windows Terminal', 'File Explorer (args: folder)', 'Task Manager', 'AppID', 'PowerShell',
     'JSON', 'HTTPS', 'USB', 'Wi-Fi', 'MIDI', 'OSC', 'SPA', 'CodexBar', 'radio-browser.info',
     'SoundVolumeView', 'xdotool', 'wtype', 'soffice', 'POWERPNT', 'VS Code', 'Strip[0].Gain',

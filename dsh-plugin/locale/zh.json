@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PhoneBox 手机桥接",
+    "description": "把 DSH 的授权请求转发到配对的 PhoneBox 手机上批准或拒绝，并可发送简短状态通知。",
+    "detail": "docs/DETAIL.md"
+  }
+}

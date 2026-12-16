@@ -113,12 +113,14 @@ public static partial class ClaudeHook
     /// <summary>Shared PermissionRequest protocol used by Claude Code, Codex and compatible agents.</summary>
     internal static async Task<object?> HandlePermissionAsync(JsonElement input, ConfigStore cfg, ApprovalStore approvals,
         SessionMonitor sessions, CancellationToken aborted, string source, string? sessionPrefix, bool allowQuestions,
-        WorkBuddyConfig? workBuddy = null, bool answerQuestions = false, string? homeDir = null)
+        WorkBuddyConfig? workBuddy = null, bool answerQuestions = false, string? homeDir = null,
+        bool? phoneApprovalsOverride = null, string? approvalIdOverride = null, int? timeoutSecOverride = null,
+        bool? onlyWhenAwayOverride = null)
     {
         // Claude Code's and Codex's own switches (Ask on the phone, Only when I am away); Cursor checks its own
         var c = cfg.Get().Claude;
-        if (!(workBuddy?.PhoneApprovals ?? c.PhoneApprovals)) { approvals.Skipped(source, "Ask on the phone is off"); return null; }
-        if ((workBuddy?.OnlyWhenAway ?? c.OnlyWhenAway) && Idle.Seconds() < 60)
+        if (!(phoneApprovalsOverride ?? workBuddy?.PhoneApprovals ?? c.PhoneApprovals)) { approvals.Skipped(source, "Ask on the phone is off"); return null; }
+        if ((onlyWhenAwayOverride ?? workBuddy?.OnlyWhenAway ?? c.OnlyWhenAway) && Idle.Seconds() < 60)
         { approvals.Skipped(source, "the computer is in use (Only when I am away)"); return null; }
         // Only Claude Code's hook asks for this (WorkBuddy shares this code), and only with "Answer Claude Code's questions
         // on the phone" on: a question with a clear shape is answered on the phone, and the answer goes back as
@@ -151,7 +153,7 @@ public static partial class ClaudeHook
                 };
             }
         }
-        var decision = await DecideAsync(input, cfg, approvals, sessions, aborted, source, sessionPrefix, allowQuestions, workBuddy?.TimeoutSec, workBuddy, homeDir);
+        var decision = await DecideAsync(input, cfg, approvals, sessions, aborted, source, sessionPrefix, allowQuestions, timeoutSecOverride ?? workBuddy?.TimeoutSec, workBuddy, homeDir, approvalIdOverride);
         if (decision is null) return null;
         return new
         {
@@ -207,9 +209,10 @@ public static partial class ClaudeHook
     /// </summary>
     internal static async Task<string?> DecideAsync(JsonElement input, ConfigStore cfg, ApprovalStore approvals,
         SessionMonitor sessions, CancellationToken aborted, string source, string? sessionPrefix, bool allowQuestions,
-        int? timeoutSec, WorkBuddyConfig? workBuddy, string? homeDir = null)
+        int? timeoutSec, WorkBuddyConfig? workBuddy, string? homeDir = null,
+        string? approvalIdOverride = null)
     {
-        if (Card(input, cfg, sessions, source, sessionPrefix, allowQuestions, timeoutSec, homeDir: homeDir) is not { } a) return null;
+        if (Card(input, cfg, sessions, source, sessionPrefix, allowQuestions, timeoutSec, homeDir: homeDir, approvalIdOverride: approvalIdOverride) is not { } a) return null;
         // the workspace exactly as sent: on Linux and macOS a trailing space is part of a folder's name
         var cwd = Str(input, "cwd") ?? "";
         var tool = Str(input, "tool_name") ?? "";
@@ -321,7 +324,8 @@ public static partial class ClaudeHook
     /// text either way, so the PostToolUse withdrawal (<see cref="Continued"/>) still finds it.
     /// </summary>
     private static Approval? Card(JsonElement input, ConfigStore cfg, SessionMonitor sessions, string source, string? sessionPrefix,
-        bool allowQuestions, int? timeoutSec, ApprovalOption[]? choices = null, bool typed = false, string? homeDir = null)
+        bool allowQuestions, int? timeoutSec, ApprovalOption[]? choices = null, bool typed = false, string? homeDir = null,
+        string? approvalIdOverride = null)
     {
         if (input.ValueKind != JsonValueKind.Object) return null;
         var c = cfg.Get().Claude;
@@ -340,9 +344,18 @@ public static partial class ClaudeHook
         // AskUserQuestion is a question, not a permission: Allow would only open the same question in the terminal.
         var question = allowQuestions && tool == "AskUserQuestion";
         var shownCwd = cwd.Length <= 1000 ? cwd : "…" + cwd[^999..];
-        return new Approval(ApprovalStore.NewId(), source, sessionId, project, shownCwd, ToolTitle(tool), question ? QuestionDetail(ti) : Detail(tool, ti),
+        var cardId = approvalIdOverride is { Length: > 0 } ? approvalIdOverride : ApprovalStore.NewId();
+                // DSH's approval seam has no tool arguments and sends only the sentence it uses as the reason: the card already
+        // shows that description on its own line, so its detail line stays empty instead of wrapping it in JSON. Every
+        // other agent's input is its real arguments, whose detail stays as it was.
+        var detail = question ? QuestionDetail(ti) : Detail(tool, ti);
+        if (source == "DSH" && HasOnlyTheDescription(ti)) detail = "";
+        return new Approval(cardId, source, sessionId, project, shownCwd, ToolTitle(tool), detail,
             ti.ValueKind == JsonValueKind.Object ? Str(ti, "description") : null, now, now + Math.Clamp(timeoutSec ?? c.TimeoutSec, 10, 3600) * 1000L,
-            question ? "question" : "permission", HighRisk: !question && IsHighRisk(tool),
+            question ? "question" : "permission",
+            // DSH's approval seam carries no tool arguments, so its card cannot show a command: every DSH card is high
+            // risk, whether or not the tool name is one the Claude Code list treats as safe.
+            HighRisk: source == "DSH" || (!question && IsHighRisk(tool)),
             Options: question ? choices : null, Custom: question && choices is not null && typed, UntitledProject: untitled);
     }
 
@@ -370,6 +383,7 @@ public static partial class ClaudeHook
     private static string Detail(string tool, JsonElement ti)
     {
         if (ti.ValueKind != JsonValueKind.Object) return "";
+
         // Claude Code names the file file_path (notebook_path for a notebook) and Pi names it path: both read alike
         var file = Str(ti, "file_path") ?? Str(ti, "notebook_path") ?? Str(ti, "path");
         string? s = tool switch
@@ -384,6 +398,17 @@ public static partial class ClaudeHook
         if (tool is "Edit" or "MultiEdit" && s is not null && NewText(ti) is { Length: > 0 } added) s += "\n\n" + Head(added, 12);
         s ??= JsonSerializer.Serialize(ti, new JsonSerializerOptions { WriteIndented = true });
         return s.Length > 3000 ? s[..3000] + "…" : s;
+    }
+
+    /// <summary>
+    /// True when the input carries nothing but an optional <c>description</c> string: no tool arguments, so the card's
+    /// detail line would only repeat the description or show an empty <c>{}</c>.
+    /// </summary>
+    private static bool HasOnlyTheDescription(JsonElement ti)
+    {
+        foreach (var p in ti.EnumerateObject())
+            if (p.Name != "description" || p.Value.ValueKind != JsonValueKind.String) return false;
+        return true;
     }
 
     /// <summary>The longest question card text; a longer one is cut, and then the phone offers no answers.</summary>

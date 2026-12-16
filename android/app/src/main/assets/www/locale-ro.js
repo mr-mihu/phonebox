@@ -2,6 +2,9 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ro": {
     "strings": {
+      "s.approvals.dshHint": "DSH nu are fișier hook: instalează pluginul phone-bridge în DSH și activează asta. Aprobarea computerului și telefonul sunt întrebate în același timp, iar primul răspuns câștigă; fără telefon sau fără răspuns, DSH întreabă în propria fereastră de aprobare. Cererea DSH nu conține comandă sau fișier, așa că telefonul arată doar instrumentul și motivul DSH: Permite acolo aprobă fără a arăta ce va rula.",
+      "s.approvals.dshTimeout": "Secunde pentru răspuns înainte ca aprobarea DSH să preia (computerul și telefonul sunt întrebate în același timp; primul răspuns câștigă)",
+      "s.approvals.dshTimeoutHint": "Pluginul are propria limită (timeoutMs, 80 de secunde implicit): o valoare mai mare aici nu ține telefonul capabil să răspundă mai mult.",
       "s.llamaswap.title": "Statistici llama-swap",
       "s.llamaswap.hint": "Afișează routerul LLM local pe un widget llama-swap: ce modele sunt încărcate, cererile în curs cu durata lor, cererile și tokenii de astăzi și viteza de generare (oprit implicit). Doar contoarele, numele modelelor și id-ul și durata fiecărei cereri în curs sunt trimise pe telefon — niciodată prompturi, cereri sau răspunsuri. Se trimit și versiunea routerului și ora ultimei cereri.",
       "s.llamaswap.url": "Adresa serverului (gol = oprit)",

@@ -1114,6 +1114,17 @@ Pi, after installing. The card waits for Claude's answer time as it is now, but 
 extension was installed: to wait longer, save the new time, press *Remove hook* and then *Install hook*, and restart
 the agent or run `/reload` again.
 
+**DeepSeek Harness (DSH)** has no hook file to install: a DSH plugin posts each `PermissionRequest` directly to the
+agent over loopback. Turn on **DeepSeek Harness: ask on the phone** in
+**Settings › General › AI coding agent permission prompts** and install the DSH phone-bridge plugin in DSH. The phone
+shows the same Allow / Deny card, labelled `DSH`, with the tool and the reason DSH gives for asking — no command, file
+or project, because DSH's approval seam carries neither the tool arguments nor the session's workspace. Allow and Deny
+travel back to DSH's approval seam; no phone, no answer within the card's time, or PhoneBox
+not running leaves DSH's own approval answerers in place, so an unreachable phone never grants permission. DSH has no
+"always allow" outcome, so the phone's card offers Allow / Deny only, and it names no command: DSH's approval request
+carries none, so an Allow on the phone approves without showing what will run. Only tool calls that the DSH plugin
+chooses to forward reach the phone, and the approval bridge reads no DSH files.
+
 Cursor has no permission-prompt hook; its `beforeShellExecution` and `beforeMCPExecution` hooks run before **every**
 shell command and MCP tool call of the agent, also the ones Cursor would run by itself. So Cursor prompts are off until
 you turn on **Ask on the phone for Cursor** and press *Install hook* next to Cursor in **Settings › General › AI coding
