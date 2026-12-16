@@ -63,6 +63,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- the DSH phone-bridge bundle the Settings page can install into a DeepSeek Harness profile -->
+    <EmbeddedResource Include="..\..\dsh-plugin\package.json" LogicalName="dsh-plugin/package.json" />
+    <EmbeddedResource Include="..\..\dsh-plugin\cordis.patch.yml" LogicalName="dsh-plugin/cordis.patch.yml" />
+    <EmbeddedResource Include="..\..\dsh-plugin\index.js" LogicalName="dsh-plugin/index.js" />
+    <EmbeddedResource Include="..\..\dsh-plugin\icon.svg" LogicalName="dsh-plugin/icon.svg" />
+    <EmbeddedResource Include="..\..\dsh-plugin\locale\*.json" LogicalName="dsh-plugin/locale/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\dsh-plugin\docs\DETAIL.md" LogicalName="dsh-plugin/docs/DETAIL.md" />
     <EmbeddedResource Include="config.default.json" LogicalName="config.default.json" />
     <EmbeddedResource Include="config.default.linux.json" LogicalName="config.default.linux.json" />
     <EmbeddedResource Include="config.default.macos.json" LogicalName="config.default.macos.json" />

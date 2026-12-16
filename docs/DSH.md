@@ -52,25 +52,33 @@ tool output.
 ## Requirements
 
 - DSH with the `approval` service (any current release).
-- PhoneBox running on the same computer, with **DeepSeek Harness: ask on the phone** switched on in
-  **Settings › General › AI coding agent permission prompts**, and a phone paired.
+- PhoneBox running on the same computer, with **Ask on the phone** switched on in
+  **Settings › General › DeepSeek Harness** (under **AI agents**), and a phone paired.
 
 ## 1. Turn it on in PhoneBox
 
-**Settings › General › AI coding agent permission prompts** → switch on **DeepSeek Harness: ask on the phone**.
+Open **Settings › General › DeepSeek Harness** (under **AI agents**) and switch on **Ask on the phone**.
 
 ## 2. Install the plugin in DSH
 
-In DSH, open **Plugins**, choose **Add plugin**, and pick the `dsh-plugin` folder of this repository. DSH installs it
-as a local bundle and starts it in every session of that profile; on the command line the same thing is
-`plugin_manager` with `action: install_bundle` and the folder's absolute path.
+In the same card, choose the DSH profile to install into and press **Install plugin**. The list is read from
+`$DSH_HOME/profiles` (else `~/.dsh/profiles`): `desktop` is the DeepSeek Harness desktop app's profile, and the other
+names are profiles such as the CLI's `web`. PhoneBox writes the `dsh-plugin` bundle (embedded in the agent) to its
+own data folder and runs that profile's DSH CLI (`dsh plugin --profile <name> add link:<folder>`), which also selects
+the bundle in `dsh.profile.bundles`. Restart DeepSeek Harness afterwards. **Remove plugin** runs the matching
+`dsh plugin --profile <name> remove dsh-phonebox-bridge`.
+
+Without PhoneBox's button, install the same bundle from DSH's **Plugins** page with **Add plugin** and pick the
+`dsh-plugin` folder, or run `dsh plugin --profile <name> add link:<absolute path to dsh-plugin>` (the `plugin_manager`
+tool's `action: install_bundle` does the same).
 
 The plugin registers one `approval/request` answerer. Disable or remove the bundle to stop showing prompts on the
 phone; DSH's approval prompts keep working in its own UI either way.
 
 ## 3. Configuration
 
-The bundle row in the profile's `cordis.patch.yml` carries the settings:
+The bundle's own `cordis.patch.yml` carries the settings; override them under the bundle id in the profile's
+`cordis.patch.yml` when needed:
 
 ```yaml
 - id: dsh-phonebox-bridge
@@ -110,3 +118,9 @@ a cancelled tool call and a throwing computer-side answerer. It needs no phone, 
   reach the agent; that warning also means the computer card is the one deciding.
 - **Prompts arrive twice.** Two answerers are registered, usually the plugin installed twice (once as a bundle and once
   as a `link:` dependency). Keep one.
+- **The plugin row is disabled and the Plugins page says the current profile's patch cannot address it uniquely.**
+  The profile's `cordis.patch.yml` has an extra `insert` row with the same `id: dsh-phonebox-bridge` as the bundle's
+  own patch (usually an older manual insert with `name: '@local/dsh-phonebox-bridge'`). That gives the profile two
+  rows with one id, which the Plugins page cannot address. Remove the extra `insert` entry and any matching
+  `disabled: true` override for `dsh-phonebox-bridge` from the profile's `cordis.patch.yml`; keep the dependency and
+  its entry in `dsh.profile.bundles`, then restart DSH. The bundle's own patch now supplies the only row.

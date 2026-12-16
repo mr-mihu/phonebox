@@ -1724,6 +1724,20 @@
     if (path === '/api/workbuddy/hook') return json({ installed: false, path: '~/.workbuddy/settings.json' });
     // the Pet widget's own Claude Code hook (Settings › AI), off until installed
     if (path === '/api/pet/hook') return json({ installed: false, path: '' });
+    // DeepSeek Harness plugin install targets: the desktop profile and one CLI profile, toggled per profile
+    if (path === '/api/dsh/plugin') {
+      const profiles = ['desktop', 'web'];
+      const requested = q.get('profile') || 'desktop';
+      if (method === 'POST' || method === 'DELETE') {
+        if (!profiles.includes(requested)) return json({ error: 'unknown profile' }, 404);
+        store.set('pb-demo-dsh-' + requested, method === 'POST');
+      }
+      return json({ home: '~/.dsh', targets: profiles.map((profile) => ({
+        profile, kind: profile === 'desktop' ? 'desktop' : 'cli',
+        cli: profile === 'desktop' ? 'C:/Program Files/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd' : '/usr/local/bin/dsh',
+        installed: store.get('pb-demo-dsh-' + profile, false),
+      })) });
+    }
     if (path === '/api/codex/mcp/copy' && method === 'POST') return new Response(null, { status: 204 });
     if (path === '/api/codex/mcp/registration' || path === '/api/codex/mcp/registration/status') {
       if (path.endsWith('/registration') && (method === 'POST' || method === 'DELETE')) store.set('pb-demo-codex-mcp', method === 'POST');

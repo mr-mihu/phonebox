@@ -1,8 +1,10 @@
 # PhoneBox phone bridge
 
 Shows DeepSeek Harness approval prompts on a paired PhoneBox phone, with the same Allow / Deny card used for Claude
-Code, Codex, Cursor and Pi. PhoneBox must be running on the same computer with **DeepSeek Harness: ask on the phone**
-switched on in **Settings › General › AI coding agent permission prompts**, and a phone must be paired.
+Code, Codex, Cursor and Pi. PhoneBox must be running on the same computer with **Ask on the phone** switched on in
+**Settings › General › DeepSeek Harness** (under **AI agents**), and a phone must be paired. In that card, **Install
+plugin** adds this bundle to a chosen DSH profile through DSH's CLI; DSH's **Plugins** page can also add the
+`dsh-plugin` folder directly.
 
 ## What it does
 

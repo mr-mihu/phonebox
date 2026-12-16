@@ -1595,6 +1595,39 @@ app.MapPost(DshHook.Endpoint, async (HttpRequest req, ConfigStore cfg, ApprovalS
     var output = await DshHook.HandleAsync(input, cfg, approvals, sessions, req.HttpContext.RequestAborted);
     return output is null ? Results.Text("") : Results.Json(output);
 });
+// The Settings page installs or removes the DSH phone-bridge bundle in a profile through the DSH CLI (pnpm add/remove
+// plus bundle selection). Only the settings page may change a profile; the GET lists the profiles it can choose from.
+app.MapGet("/api/dsh/plugin", async (ConfigStore cfg, CancellationToken ct) =>
+{
+    var plugins = await DshPlugin.SnapshotAsync(cfg.Get().Dsh.Home, ct);
+    return Results.Json(new
+    {
+        home = plugins.Home,
+        targets = plugins.Targets.Select(t => new { profile = t.Profile, kind = t.Kind, cli = t.Cli, installed = t.Installed }),
+    });
+});
+app.MapPost("/api/dsh/plugin", async (HttpRequest req, string? profile, ConfigStore cfg, CancellationToken ct) =>
+{
+    if (!PhoneQuestions.FromSettings(req, Port)) return Results.NotFound();
+    var state = await DshPlugin.ChangeAsync(cfg.Get().Dsh.Home, profile ?? "", install: true, ct);
+    return state switch
+    {
+        "installed" => Results.Json(new { state }),
+        "not-found" => Results.NotFound(new { state }),
+        _ => Results.Json(new { state }, statusCode: StatusCodes.Status500InternalServerError),
+    };
+});
+app.MapDelete("/api/dsh/plugin", async (HttpRequest req, string? profile, ConfigStore cfg, CancellationToken ct) =>
+{
+    if (!PhoneQuestions.FromSettings(req, Port)) return Results.NotFound();
+    var state = await DshPlugin.ChangeAsync(cfg.Get().Dsh.Home, profile ?? "", install: false, ct);
+    return state switch
+    {
+        "absent" => Results.Json(new { state }),
+        "not-found" => Results.NotFound(new { state }),
+        _ => Results.Json(new { state }, statusCode: StatusCodes.Status500InternalServerError),
+    };
+});
 
 // Cursor beforeShellExecution / beforeMCPExecution hooks (local only): the same phone decision in Cursor's own shape.
 app.MapPost(CursorHook.Endpoint, async (HttpRequest req, ConfigStore cfg, ApprovalStore approvals, SessionMonitor sessions) =>

@@ -339,8 +339,8 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   short name. The status is the one Cline wrote, but a session whose process is gone is not shown as running. Titles are
   read only while **Show Cline session titles on the phone** is also on, and with it
   off no title is kept or sent. Turning the setting off stops the scan and forgets what was read.
-- **DSH permission prompts** (off by default; **Settings › General › AI coding agent permission prompts › DeepSeek
-  Harness › Ask on the phone**): the DSH phone-bridge plugin posts each tool call DSH asks about to the agent on
+- **DSH permission prompts** (off by default; **Settings › General › DeepSeek Harness › Ask on the phone**): the DSH
+  phone-bridge plugin posts each tool call DSH asks about to the agent on
   `127.0.0.1` by default — the tool name, the reason DSH gives for asking, DSH's own approval id and the tool call id,
   never the tool arguments or the session's workspace. Pointing the bundle's `phoneboxUrl` at another host sends those
   four values there instead, so leave it on loopback unless you mean it. The phone gets the tool and that reason and
