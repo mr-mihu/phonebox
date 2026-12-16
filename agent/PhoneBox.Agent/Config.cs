@@ -988,6 +988,15 @@ public sealed class DshConfig
     /// <summary>Only use the phone when the computer has been idle for a minute (you are away from the keyboard).</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool OnlyWhenAway { get; set; }
+    /// <summary>Show recent DSH sessions on the AI sessions widget (off by default: the session log holds the prompts).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool Sessions { get; set; }
+    /// <summary>Show the title DSH drew from the first prompt on the phone (off by default, only with Sessions on).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool ShareSessionTitles { get; set; }
+    /// <summary>Where DSH keeps its home (its <c>sessions</c> folder is read from there). Empty means DSH_HOME, else ~/.dsh.</summary>
+    [JsonConverter(typeof(LenientStringJsonConverter))]
+    public string? Home { get; set; }
 }
 
 public sealed class OpenCodeConfig
@@ -1932,6 +1941,7 @@ public sealed partial class ConfigStore(string path)
         c.WorkBuddy.TimeoutSec = Math.Clamp(c.WorkBuddy.TimeoutSec, 10, 3600);
         c.Dsh ??= new();
         c.Dsh.TimeoutSec = Math.Clamp(c.Dsh.TimeoutSec, 10, 3600);
+        c.Dsh.Home = string.IsNullOrWhiteSpace(c.Dsh.Home) ? null : c.Dsh.Home.Trim();
         c.Display ??= new();
         c.Display.Appearance?.Normalize();
         c.Display.CustomFontWeights = c.Display.CustomFontWeights?.Normalized();

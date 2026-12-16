@@ -1123,7 +1123,7 @@ travel back to DSH's approval seam; no phone, no answer within the card's time, 
 not running leaves DSH's own approval answerers in place, so an unreachable phone never grants permission. DSH has no
 "always allow" outcome, so the phone's card offers Allow / Deny only, and it names no command: DSH's approval request
 carries none, so an Allow on the phone approves without showing what will run. Only tool calls that the DSH plugin
-chooses to forward reach the phone, and the approval bridge reads no DSH files.
+chooses to forward reach the phone, and the approval bridge reads no DSH files. DSH sessions are listed by their own switch below, read from DSH's session logs and off by default.
 
 Cursor has no permission-prompt hook; its `beforeShellExecution` and `beforeMCPExecution` hooks run before **every**
 shell command and MCP tool call of the agent, also the ones Cursor would run by itself. So Cursor prompts are off until

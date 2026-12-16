@@ -53,7 +53,8 @@
     <!-- the MQTT client (Settings › General › MQTT); exact version, the broker package is test-only -->
     <PackageReference Include="MQTTnet" Version="[5.2.0.1603]" />
     <PackageReference Include="MailKitLite" Version="[4.18.1]" />
-
+    <!-- DSH writes its session logs as zstd frames and .NET has no built-in decoder; pure managed, MIT -->
+    <PackageReference Include="ZstdSharp.Port" Version="[0.8.6]" />
   </ItemGroup>
 
   <ItemGroup>

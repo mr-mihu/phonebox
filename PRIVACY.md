@@ -349,6 +349,16 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   approval id and tool name (not the reason) when a card is offered and when it is decided. The switch stops the agent
   from offering cards, but the bundle keeps posting while it is installed and enabled — removing or disabling the
   bundle is what stops those transfers.
+- **DSH sessions** (off by default; **Settings › General › DeepSeek Harness › Show DSH sessions**): while enabled, the
+  agent scans `session.v4.jsonl.zstd` files under `$DSH_HOME/sessions` (or `~/.dsh/sessions`, or the folder **DSH home**
+  names when set; about every 30 seconds for discovery) and decompresses each log in memory. Only the project folder,
+  status, model, reasoning effort, context window, token counters, last tool name and times are kept; prompts, replies,
+  thinking and tool arguments are never shown, stored or sent. A session shows as working while its turn is still open
+  and the log was written in the last three minutes, and as waiting while an approval it asked for is unanswered. The
+  title DSH draws from your first prompt is read from the log and kept in memory while the scan runs, and it reaches
+  the phone only while **Show DSH session titles on the phone** is also on; otherwise the row is the project name and
+  four characters of the session id, and with that switch off the title is not sent at all. Turning the setting off
+  stops the scan and forgets what was read.
 - **Pi and Gentle Shell permission prompts** (off by default; **Settings › General › AI coding agent permission
   prompts › Pi**): *Install hook* writes a small Pi extension (`phonebox-approvals.ts`) into the extensions folder of
   each agent folder on this computer that already exists (`~/.pi/agent`, or the folder `PI_CODING_AGENT_DIR` names,

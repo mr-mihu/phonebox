@@ -28,6 +28,23 @@ the other agents' hooks; see the local-connection rows in [PRIVACY.md](../PRIVAC
 reason, DSH's approval id and the tool call id, and only for the tool calls it forwards. It reads no DSH session,
 conversation history or tool arguments.
 
+## Sessions on the phone
+
+PhoneBox can also list recent DSH sessions on the AI sessions widget, next to Claude Code's, Codex's and the others.
+That is a separate, **off-by-default** switch: **Settings › General › DeepSeek Harness › Show DSH sessions**. It works
+without the plugin — the agent reads DSH's own session logs under `$DSH_HOME/sessions` (or `~/.dsh/sessions`), or
+under the folder **DSH home** names when you set one: a machine that keeps several DSH homes (a test instance next to
+the desktop app) reads only the one you point it at.
+
+Each row shows the project the session runs in, its model and reasoning effort, the token counters DSH reports, the
+context window DSH states in `request/context` (not `maxTokens`, which is the output cap), the last tool it called, and
+what it is doing: **Working** while a turn is open, **Waiting** while an approval is unanswered, and idle otherwise. A
+log that stopped growing for three minutes counts as idle, so a DSH that was closed does not leave a row that claims
+to be waiting for you. A very long log is read from its last frames, so the row keeps showing the newest state.
+
+The title DSH draws is your first prompt, so it travels only while **Show DSH session titles on the phone** is also on;
+with it off the row is named after the project and the first four characters of the session id. Nothing is read at all
+while the session switch is off.
 ## Requirements
 
 - DSH with the `approval` service (any current release).
