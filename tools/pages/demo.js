@@ -78,7 +78,7 @@
       antigravity: { sessions: false, shareSessionTitles: false },
        hermes: { sessions: false, shareSessionTitles: false, office: true, shareTaskTitles: true },
       opencode: { phoneApprovals: false, sessions: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false },
-      dsh: { phoneApprovals: false, onlyWhenAway: false, timeoutSec: 90, sessions: false, shareSessionTitles: false, home: '' },
+      dsh: { phoneApprovals: false, onlyWhenAway: false, timeoutSec: 90, sessions: false, shareSessionTitles: false, shareConversation: false, home: '' },
       pages: PAGES.filter((id) => byId[id]).map((id) => {
         const t = byId[id], seen = {};
         // like the editor's pick() (settings.html defaultOptions): a template lists only what differs from the

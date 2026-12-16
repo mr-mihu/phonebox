@@ -357,8 +357,12 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   and the log was written in the last three minutes, and as waiting while an approval it asked for is unanswered. The
   title DSH draws from your first prompt is read from the log and kept in memory while the scan runs, and it reaches
   the phone only while **Show DSH session titles on the phone** is also on; otherwise the row is the project name and
-  four characters of the session id, and with that switch off the title is not sent at all. Turning the setting off
-  stops the scan and forgets what was read.
+  four characters of the session id, and with that switch off the title is not sent at all. With **Show the
+  conversation on the phone** on too, tapping a session asks the agent for its last 30 messages and steps (your
+  prompts and DSH's replies, plus the tool calls it made), read from the same log on demand and sent only to your
+  phone: here a step carries the tool name and, where the tool call has one, a file name, the program a command starts
+  with or a web host — not the command line, not the arguments and not the tool output. Turning the setting off stops
+  the scan and forgets what was read.
 - **Pi and Gentle Shell permission prompts** (off by default; **Settings › General › AI coding agent permission
   prompts › Pi**): *Install hook* writes a small Pi extension (`phonebox-approvals.ts`) into the extensions folder of
   each agent folder on this computer that already exists (`~/.pi/agent`, or the folder `PI_CODING_AGENT_DIR` names,

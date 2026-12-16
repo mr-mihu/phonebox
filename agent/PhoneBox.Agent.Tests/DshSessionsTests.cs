@@ -192,6 +192,31 @@ public sealed class DshSessionsTests : IDisposable
         Assert.EndsWith("sessions", SessionMonitor.DshSessionsRoot("  "));
     }
 
+    /// <summary>
+    /// The endpoint the phone calls, not just the parser: both switches, the rows the monitor published (that is where
+    /// the session and its log path come from) and the projection. An empty running list — the bug this replaces —
+    /// would answer with an empty conversation.
+    /// </summary>
+    [Fact]
+    public void TheConversationEndpointAnswersForAPublishedSession()
+    {
+        WriteSession("e1e2e3e4-0000-0000-0000-000000000001", "/work/demo", 1_700_000_000_000,
+            Event("user/message", 1, 1_700_000_001_000,
+                """{"content":[{"type":"text","text":"fix the build"}],"source":{"kind":"user"},"role":"user","id":"u1"}"""),
+            Event("assistant/message", 2, 1_700_000_002_000,
+                """{"message":{"role":"assistant","content":[{"type":"text","text":"On it."}]},"usage":{"totalTokens":10}}"""));
+
+        var cfgPath = Path.Combine(_root, "config.json");
+        File.WriteAllText(cfgPath, """{"dsh":{"sessions":true,"shareConversation":true}}""");
+        var monitor = new SessionMonitor(NullLogger<SessionMonitor>.Instance);
+        monitor.Sessions = monitor.ReadDsh(_root, titles: true).ToList(); // what the periodic scan publishes
+
+        var json = JsonSerializer.Serialize(DshTranscript.ForEndpoint(new ConfigStore(cfgPath), monitor,
+            "dsh:session-e1e2e3e4-0000-0000-0000-000000000001"));
+        Assert.Contains("fix the build", json);
+        Assert.Contains("On it.", json);
+    }
+
     [Fact]
     public void AMissingFolderYieldsNothing()
     {

@@ -1164,7 +1164,7 @@ W.sessions = {
       const toolName = (n) => n.startsWith('mcp__') ? n.slice(5).replace(/__/g, ' › ') : n;
       const clip = (text, n) => text.length > n ? text.slice(0, n) + '…' : text;
       const message = (m, full) => h('div', 'conv-msg ' + m.role,
-        h('span', 'conv-who', m.role === 'user' ? tp('You') : 'Claude'),
+        h('span', 'conv-who', m.role === 'user' ? tp('You') : s.tool === 'dsh' ? toolTitle(s.tool) : 'Claude'),
         h('div', full ? 'conv-text' : 'conv-text clamp', full ? m.text : clip(m.text, 500)));
       const render = () => {
         const prevList = box.querySelector('.conv-list');
@@ -1173,7 +1173,9 @@ W.sessions = {
         const top = prevList && !atEnd ? prevList.scrollTop : null;
         labels = [];
         if (!data.enabled) {
-          box.replaceChildren(h('p', 'session-note', tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.')));
+          // the settings section is named after the agent, so the one sentence serves both
+          box.replaceChildren(h('p', 'session-note',
+            tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.').replace('Claude Code', toolTitle(s.tool))));
           return;
         }
         const messages = data.messages || [], steps = data.steps || [];
@@ -1367,7 +1369,7 @@ W.sessions = {
         }
         panel.append(list);
       }
-      if (s.tool === 'claude') stopConversation = conversationSection(panel, s);
+      if (s.tool === 'claude' || s.tool === 'dsh') stopConversation = conversationSection(panel, s);
       backdrop.append(panel);
       document.body.append(backdrop);
       close.focus();

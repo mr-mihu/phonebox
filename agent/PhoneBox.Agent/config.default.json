@@ -91,7 +91,6 @@
   // DeepSeek Harness permission prompts on the phone via the DSH phone-bridge plugin (off by default); "sessions"
   // lists its own sessions, "shareSessionTitles" their titles and "shareConversation" their recent messages, and "home"
   // names the DSH home to read (empty = DSH_HOME, else ~/.dsh)
-
   "dsh": { "phoneApprovals": false, "onlyWhenAway": false, "timeoutSec": 90, "sessions": false, "shareSessionTitles": false, "shareConversation": false, "home": "" },
   // App console widget (Windows): keys and dial bindings per app, matched by the focused window's process name.
   // "gameMode" (off) sends the keys as hardware scan codes, for games that ignore ordinary key events (#1647)

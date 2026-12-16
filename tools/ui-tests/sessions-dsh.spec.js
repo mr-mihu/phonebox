@@ -68,9 +68,11 @@ test('Settings: the DSH switches are off by default and save where they belong',
   await page.waitForFunction(() => typeof cfg === 'object' && cfg);
   const sessions = page.locator('input[data-bind="dsh.sessions"]');
   const titles = page.locator('input[data-bind="dsh.shareSessionTitles"]');
+  const conversation = page.locator('input[data-bind="dsh.shareConversation"]');
 
   await expect(sessions).not.toBeChecked();
   await expect(titles).not.toBeChecked();
+  await expect(conversation).not.toBeChecked();
 
   const claudeBefore = await page.evaluate(() => cfg.claude?.phoneApprovals);
   await sessions.evaluate((el) => { el.checked = true; el.dispatchEvent(new Event('change')); });

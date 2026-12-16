@@ -994,6 +994,9 @@ public sealed class DshConfig
     /// <summary>Show the title DSH drew from the first prompt on the phone (off by default, only with Sessions on).</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool ShareSessionTitles { get; set; }
+    /// <summary>Let the phone read the recent messages and steps of a DSH session (off by default, only with Sessions on).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool ShareConversation { get; set; }
     /// <summary>Where DSH keeps its home (its <c>sessions</c> folder is read from there). Empty means DSH_HOME, else ~/.dsh.</summary>
     [JsonConverter(typeof(LenientStringJsonConverter))]
     public string? Home { get; set; }
